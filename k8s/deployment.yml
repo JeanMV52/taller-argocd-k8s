@@ -24,9 +24,9 @@ spec:
               name: http
           env:
             - name: APP_VERSION
-              value: "v1"
+              value: "v2"
             - name: APP_MESSAGE
-              value: "Hola desde Kubernetes"
+              value: "Actualizado con GitOps"
           resources:
             requests:              # Lo mínimo reservado (base para el % del HPA)
               cpu: "100m"
