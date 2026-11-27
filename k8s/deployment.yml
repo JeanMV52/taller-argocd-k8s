@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app
+  labels:
+    app: web-app
+spec:
+  replicas: 2                      # Réplicas iniciales (luego las controla el HPA)
+  selector:
+    matchLabels:
+      app: web-app                 # Debe coincidir con las labels del template
+  template:
+    metadata:
+      labels:
+        app: web-app
+        tier: frontend
+    spec:
+      containers:
+        - name: web-app
+          image: jeanmv52/web-app-gitops:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080  # Puerto que expone la aplicación
+              name: http
+          env:
+            - name: APP_VERSION
+              value: "v1"
+            - name: APP_MESSAGE
+              value: "Hola desde Kubernetes"
+          resources:
+            requests:              # Lo mínimo reservado (base para el % del HPA)
+              cpu: "100m"
+              memory: "64Mi"
+            limits:                # Tope máximo por Pod
+              cpu: "250m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20

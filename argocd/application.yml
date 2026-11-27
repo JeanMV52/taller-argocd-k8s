@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: web-app-gitops
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JeanMV52/taller-argocd-k8s.git
+    targetRevision: main
+    path: k8s                      # Carpeta donde están los manifiestos
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: taller-gitops
+  syncPolicy:
+    automated:                     # Automated Sync
+      prune: true                  # Borra del clúster lo que se borre del repo
+      selfHeal: true               # Revierte cambios manuales hechos con kubectl
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  # El HPA cambia spec.replicas; sin esto Argo CD lo regresaría a 2 (selfHeal)
+  # y pelearía con el HPA.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas
